@@ -1,0 +1,206 @@
+* {
+    box-sizing: border-box;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 24px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.site-nav a {
+    color: #f5f7f7;
+    padding: 8px 0;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    color: #e8c981;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+
+.site-nav a:focus-visible {
+    outline: 2px solid #e8c981;
+    outline-offset: 4px;
+}
+
+body {
+    margin: 0;
+    background-color: #082f35;
+    color: #f5f7f7;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.page-width {
+    width: min(100% - 40px, 960px);
+    margin: 0 auto;
+}
+
+.hero {
+    padding: 88px 0 64px;
+    background-color: #06434b;
+    border-bottom: 4px solid #d7b56d;
+}
+
+.eyebrow {
+    margin: 0 0 20px;
+    color: #e8c981;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.hero-subtitle {
+    margin: 24px 0 0;
+    color: #e8c981;
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+}
+
+.intro-panel {
+    margin: 48px 0 64px;
+    padding: clamp(24px, 5vw, 44px);
+    background-color: #103e44;
+    border-left: 4px solid #d7b56d;
+    border-radius: 0 12px 12px 0;
+}
+
+h2 {
+    margin: 0 0 20px;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.3;
+}
+
+.intro-panel p {
+    max-width: 70ch;
+    margin: 0 0 18px;
+}
+
+.intro-panel p:last-child {
+    margin-bottom: 0;
+}
+
+.spotlight-panel {
+    margin-bottom: 64px;
+}
+
+.kicking-skills-panel {
+    margin-bottom: 64px;
+    padding: clamp(24px, 5vw, 44px);
+    background-color: #103e44;
+    border-left: 4px solid #d7b56d;
+    border-radius: 0 12px 12px 0;
+}
+
+.kicking-skills-panel ol {
+    margin: 0;
+    padding-left: 24px;
+}
+
+.kicking-skills-panel ol > li + li {
+    margin-top: 24px;
+}
+
+.kicking-skills-panel ul {
+    padding-left: 24px;
+    margin-top: 8px;
+}
+
+.photo-credit {
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+}
+
+.photo-credit a,
+.video-link a,
+.chart-credit a {
+    color: #e8c981;
+    text-underline-offset: 3px;
+}
+
+.photo-credit a:hover,
+.photo-credit a:focus-visible,
+.video-link a:hover,
+.video-link a:focus-visible,
+.chart-credit a:hover,
+.chart-credit a:focus-visible {
+    color: #ffffff;
+}
+
+.spotlight-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid #d7b56d;
+    border-radius: 12px;
+}
+
+.video-panel {
+    margin-bottom: 64px;
+}
+
+.kicking-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 2px solid #d7b56d;
+    border-radius: 12px;
+}
+
+.video-link {
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+}
+
+.tableau-panel {
+    margin-bottom: 64px;
+}
+
+.salary-dashboard {
+    display: block;
+    width: 100%;
+    height: 850px;
+    background-color: #ffffff;
+    border: 2px solid #d7b56d;
+    border-radius: 12px;
+}
+
+.chart-note,
+.chart-credit {
+    font-size: 0.9rem;
+}
+
+.chart-credit {
+    margin-top: 12px;
+}
+
+.back-to-top {
+    margin: 0 0 48px;
+    text-align: center;
+}
+
+.back-to-top a {
+    color: #e8c981;
+    text-underline-offset: 4px;
+}
+
+.back-to-top a:hover,
+.back-to-top a:focus-visible {
+    color: #ffffff;
+}

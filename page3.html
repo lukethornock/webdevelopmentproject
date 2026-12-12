@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Field Goal Challenge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #082f35; color: #f5f7f7; font: 18px/1.5 "Source Sans 3", Arial, sans-serif; }
+        .site-nav { width: min(1120px, calc(100% - 32px)); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 24px; padding: 16px 0; }
+        .site-nav a { color: #f5f7f7; padding: 8px 0; font-size: 1rem; font-weight: 600; text-decoration: none; }
+        .site-nav a:hover, .site-nav a[aria-current="page"] { color: #e8c981; text-decoration: underline; text-underline-offset: 6px; }
+        main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 40px 0; }
+        h1, h2 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; line-height: 1.1; }
+        h1 { font-size: clamp(2.7rem, 7vw, 4rem); margin: 6px 0 12px; }
+        h2 { font-size: 1.7rem; margin: 0 0 18px; }
+        .eyebrow { color: #e8c981; text-transform: uppercase; letter-spacing: .13em; font-size: .8rem; font-weight: 700; margin: 0; }
+        .intro { color: #c7dadd; max-width: 700px; margin: 0 0 24px; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 20px; align-items: start; }
+        .panel { background: #103e44; border: 1px solid #386067; border-radius: 16px; padding: 24px; }
+        .field-panel { overflow: hidden; border: 1px solid #386067; border-radius: 16px; background: #06434b; }
+        .stats { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #386067; }
+        .stats span { display: block; font-size: .75rem; color: #c7dadd; text-transform: uppercase; letter-spacing: .08em; }
+        .stats strong { font-size: 1.15rem; }
+        canvas { display: block; width: 100%; height: 400px; }
+        .result { min-height: 104px; padding: 18px 24px; background: #103e44; border-top: 1px solid #386067; }
+        .result strong { color: #e8c981; font-size: 1.35rem; display: block; }
+        .result p { margin: 4px 0 0; font-size: .95rem; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; }
+        select, button { font: inherit; border-radius: 8px; }
+        select { width: 100%; background: #082f35; color: white; border: 1px solid #6b8d92; padding: 10px; }
+        .control { margin-bottom: 22px; }
+        input[type=range] { width: 100%; accent-color: #e8c981; cursor: pointer; }
+        .ends { display: flex; justify-content: space-between; font-size: .8rem; color: #c7dadd; }
+        button { cursor: pointer; min-height: 48px; padding: 10px 16px; width: 100%; font-weight: 700; }
+        .primary { background: #e8c981; color: #082f35; border: 2px solid #e8c981; }
+        .secondary { background: transparent; color: #e8c981; border: 1px solid #e8c981; margin-top: 12px; }
+        button:hover:not(:disabled) { filter: brightness(1.1); }
+        button:disabled, select:disabled, input:disabled { opacity: .55; cursor: default; }
+        :focus-visible { outline: 3px solid white; outline-offset: 4px; }
+        .meter { position: relative; height: 26px; border-radius: 6px; background: #082f35; border: 1px solid #6b8d92; overflow: hidden; }
+        .target { position: absolute; height: 100%; background: #a6d8c3; opacity: .65; }
+        .needle { position: absolute; top: 0; bottom: 0; width: 4px; background: white; transform: translateX(-2px); }
+        .hint { color: #c7dadd; font-size: .85rem; margin: 8px 0 0; }
+        .instructions { margin-top: 24px; }
+        .instructions ol { margin: 0; padding-left: 22px; }
+        .instructions li + li { margin-top: 8px; }
+        footer { color: #aac5ca; font-size: .85rem; margin-top: 22px; }
+        @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } canvas { height: 330px; } .panel { padding: 20px; } }
+        @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+    </style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main navigation">
+    <a href="index.html">R&eacute;sum&eacute;</a>
+    <a href="page2.html">NFL Kickers</a>
+    <a href="page3.html" aria-current="page">Field Goal Challenge</a>
+</nav>
+<main>
+    <header>
+        <p class="eyebrow">Inside the Uprights / The Game</p>
+        <h1>Field Goal Challenge</h1>
+        <p class="intro">Read the wind, line up your kick, and time your power. How many can you put through the uprights?</p>
+    </header>
+    <div class="layout">
+        <div class="field-panel">
+            <div class="stats">
+                <div><span>Distance</span><strong id="distanceStat">30 yards</strong></div>
+                <div><span>Wind</span><strong id="windStat">Calm</strong></div>
+                <div><span>Score</span><strong id="score">0 / 0</strong></div>
+            </div>
+            <canvas id="field" role="img" aria-label="Football field showing your aim and animated kick. Kick results are also provided as text below."></canvas>
+            <div class="result" role="status" aria-live="polite" aria-atomic="true">
+                <strong id="resultTitle">Line it up.</strong>
+                <p id="resultText">Aim against the wind, then start the power meter.</p>
+            </div>
+        </div>
+        <section class="panel" aria-label="Kick controls">
+            <h2 id="roundLabel">Practice field</h2>
+            <div class="control">
+                <label for="mode">Game mode</label>
+                <select id="mode"><option value="practice">Practice</option><option value="challenge">Five-kick challenge</option></select>
+            </div>
+            <div class="control">
+                <label for="distance">Distance: <output id="distanceValue">30</output> yards</label>
+                <input id="distance" type="range" min="20" max="65" value="30" step="1">
+                <div class="ends"><span>20 yards</span><span>65 yards</span></div>
+            </div>
+            <div class="control">
+                <label for="aim">Aim: <output id="aimValue">Center</output></label>
+                <input id="aim" type="range" min="-12" max="12" step="0.25" value="0">
+                <div class="ends"><span>Left</span><span>Right</span></div>
+            </div>
+            <div class="control">
+                <label>Power: <output id="powerValue">0%</output></label>
+                <div class="meter" aria-hidden="true"><div id="target" class="target"></div><div id="needle" class="needle"></div></div>
+                <p class="hint">Stop in the green band for enough height and distance.</p>
+            </div>
+            <button id="kick" class="primary" type="button">Start power meter</button>
+            <button id="reset" class="secondary" type="button">Reset practice</button>
+            <p class="hint">Use the sliders’ arrow keys to fine-tune. Press Space to start or stop the meter when you’re not using another control.</p>
+        </section>
+    </div>
+    <section class="panel instructions">
+        <h2>How to play</h2>
+        <ol>
+            <li>Choose a practice distance or take on five kicks from 25, 35, 45, 55, and 65 yards.</li>
+            <li>The wind arrow shows which way the ball will drift. Aim in the opposite direction. The dashed line shows your aim before wind.</li>
+            <li>Select <strong>Start power meter</strong>, then <strong>Kick!</strong> to lock in your power. Clear the crossbar between the posts to score.</li>
+        </ol>
+    </section>
+    <footer>A simplified football game created with AI assistance. Wind and ball flight are game mechanics, not real-world kicking predictions.</footer>
+</main>
+<script>
+    const $ = id => document.getElementById(id);
+    const canvas = $('field');
+    const ctx = canvas.getContext('2d');
+    const challengeDistances = [25, 35, 45, 55, 65];
+    let phase = 'ready', attempts = 0, makes = 0, wind = 0, power = 0, meterStart = 0;
+    let flightStart = 0, shot = null, width = 0, height = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Calibrate flight so 98% power just clears the crossbar at 65 yards.
+    const rangePerPower = (65 / (1 - (10 / 3) / (0.8 * 65)) - 15) / 98;
+    function requiredPower(distance) {
+        const requiredRange = distance / (1 - (10 / 3) / (0.8 * distance));
+        return Math.ceil((requiredRange - 15) / rangePerPower - 1e-9);
+    }
+    function kickOutcome(distance, aim, windSpeed, strength) {
+        const range = 15 + strength * rangePerPower;
+        const peak = range * 0.20;
+        const fraction = distance / range;
+        const ballHeight = fraction <= 1 ? 4 * peak * fraction * (1 - fraction) : 0;
+        const offset = Math.tan(aim * Math.PI / 180) * distance + windSpeed * 0.14 * (distance / 40) ** 2;
+        const result = strength < requiredPower(distance) ? 'Short' : offset < -3.0833 ? 'Wide Left' : offset > 3.0833 ? 'Wide Right' : 'Good!';
+        return { range, peak, offset, ballHeight, result, distance, aim, windSpeed, strength };
+    }
+
+    function setMessage(title, text) { $('resultTitle').textContent = title; $('resultText').textContent = text; }
+    function isChallenge() { return $('mode').value === 'challenge'; }
+    function updateControls() {
+        const busy = phase === 'power' || phase === 'flight';
+        $('mode').disabled = busy;
+        $('distance').disabled = busy || isChallenge() || phase === 'result' || phase === 'finished';
+        $('aim').disabled = busy || phase === 'result' || phase === 'finished';
+        $('kick').disabled = phase === 'flight';
+        $('kick').textContent = phase === 'power' ? 'Kick!' : phase === 'flight' ? 'Ball in flight…' : phase === 'finished' ? 'Play again' : phase === 'result' ? 'Next kick' : 'Start power meter';
+        $('reset').textContent = isChallenge() ? 'Restart challenge' : 'Reset practice';
+        $('roundLabel').textContent = isChallenge() ? phase === 'finished' ? 'Challenge complete' : `Kick ${Math.min(attempts + (phase === 'result' ? 0 : 1), 5)} of 5` : 'Practice field';
+        $('score').textContent = `${makes} / ${attempts}`;
+    }
+    function updateDistance() {
+        const distance = Number($('distance').value);
+        $('distanceValue').textContent = distance;
+        $('distanceStat').textContent = `${distance} yards`;
+        const low = requiredPower(distance);
+        $('target').style.left = `${low}%`;
+        $('target').style.width = `${100 - low}%`;
+    }
+    function updateAim() {
+        const aim = Number($('aim').value);
+        $('aimValue').textContent = aim === 0 ? 'Center' : `${Math.abs(aim)}° ${aim < 0 ? 'left' : 'right'}`;
+    }
+    function nextKick() {
+        phase = 'ready'; shot = null; power = 0;
+        $('powerValue').textContent = '0%'; $('needle').style.left = '0%';
+        $('aim').value = 0;
+        if (isChallenge()) $('distance').value = challengeDistances[attempts];
+        wind = Math.round(Math.random() * 30 - 15);
+        $('windStat').textContent = wind === 0 ? 'Calm' : `${wind < 0 ? '←' : '→'} ${Math.abs(wind)} mph`;
+        updateDistance(); updateAim(); updateControls();
+        setMessage('Line it up.', 'Aim against the wind, then start the power meter.');
+    }
+    function resetGame() { attempts = 0; makes = 0; nextKick(); }
+    function activateKick() {
+        if (phase === 'flight') return;
+        if (phase === 'finished') { resetGame(); return; }
+        if (phase === 'result') { nextKick(); return; }
+        if (phase === 'ready') {
+            phase = 'power'; meterStart = performance.now();
+            setMessage('Find your power.', 'Select Kick! when the white marker reaches the green band.');
+        } else {
+            power = Math.round(power);
+            $('powerValue').textContent = `${power}%`;
+            $('needle').style.left = `${power}%`;
+            shot = kickOutcome(Number($('distance').value), Number($('aim').value), wind, power);
+            phase = 'flight'; flightStart = performance.now();
+            setMessage('The kick is away…', `Power locked at ${Math.round(power)}%.`);
+        }
+        updateControls();
+    }
+    function finishKick() {
+        attempts++;
+        if (shot.result === 'Good!') makes++;
+        phase = isChallenge() && attempts === 5 ? 'finished' : 'result';
+        let detail = shot.result === 'Good!' ? `${shot.distance}-yard field goal made.` : shot.result === 'Short' ? 'The ball did not clear the crossbar. Try more power.' : `The ball passed ${Math.abs(shot.offset).toFixed(1)} yards ${shot.offset < 0 ? 'left' : 'right'} of center. Adjust your aim against the wind.`;
+        if (phase === 'finished') detail += ` Challenge complete: ${makes} of 5 made${makes === 5 ? ' — perfect round!' : '.'}`;
+        setMessage(shot.result, detail); updateControls();
+    }
+    function resize() {
+        width = canvas.clientWidth; height = canvas.clientHeight;
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    function draw(time) {
+        ctx.clearRect(0, 0, width, height);
+        const horizon = height * .23, ground = height * .36, start = height * .90;
+        const scale = width / 68, center = width / 2;
+        ctx.fillStyle = '#153f48'; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#1b654f'; ctx.fillRect(0, horizon, width, height);
+        for (let i = 0; i < 8; i++) {
+            const y = horizon + (height - horizon) * i / 8;
+            ctx.fillStyle = i % 2 ? '#1b654f' : '#205f4b'; ctx.fillRect(0, y, width, (height - horizon) / 8);
+            ctx.strokeStyle = '#87ac99'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+        ctx.fillStyle = '#c8dace'; ctx.textAlign = 'center'; ctx.font = 'bold 13px Arial';
+        ctx.fillText('FIELD GOAL CHALLENGE', center, horizon - 18);
+        const bar = ground - (10 / 3) * scale, half = 3.0833 * scale;
+        ctx.strokeStyle = '#f4d473'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(center, ground + 12); ctx.lineTo(center, bar);
+        ctx.moveTo(center - half, bar - height * .18); ctx.lineTo(center - half, bar); ctx.lineTo(center + half, bar); ctx.lineTo(center + half, bar - height * .18); ctx.stroke();
+        if (phase === 'ready' || phase === 'power') {
+            const aimOffset = Math.tan(Number($('aim').value) * Math.PI / 180) * Number($('distance').value);
+            ctx.strokeStyle = '#f7e9ba'; ctx.lineWidth = 2; ctx.setLineDash([6, 9]);
+            ctx.beginPath(); ctx.moveTo(center, start); ctx.lineTo(center + aimOffset * scale, bar - 18); ctx.stroke(); ctx.setLineDash([]);
+        }
+        let x = center, y = start, size = 12, rotation = -.6;
+        if (shot) {
+            const duration = reducedMotion.matches ? 150 : 1800;
+            const progress = phase === 'flight' ? Math.min((time - flightStart) / duration, 1) : 1;
+            const travel = Math.min(shot.distance, shot.range) * progress;
+            const fraction = travel / shot.range;
+            const altitude = 4 * shot.peak * fraction * (1 - fraction);
+            const offset = Math.tan(shot.aim * Math.PI / 180) * travel + shot.windSpeed * 0.14 * (travel / 40) ** 2;
+            x = center + offset * scale;
+            y = start + (ground - start) * travel / shot.distance - altitude * scale;
+            size = 12 - 6 * progress; rotation = reducedMotion.matches ? -.6 : progress * 16;
+            if (phase === 'flight' && progress === 1) finishKick();
+        }
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rotation);
+        ctx.fillStyle = '#ad6234'; ctx.strokeStyle = '#f5e8d6'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(0, 0, size, size * .6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-size * .5, 0); ctx.lineTo(size * .5, 0); ctx.stroke(); ctx.restore();
+    }
+    function tick(time) {
+        if (phase === 'power') {
+            const cycle = ((time - meterStart) / 1300) % 2;
+            power = (cycle <= 1 ? cycle : 2 - cycle) * 100;
+            $('needle').style.left = `${power}%`;
+            $('powerValue').textContent = `${Math.round(power)}%`;
+        }
+        draw(time); requestAnimationFrame(tick);
+    }
+    $('kick').addEventListener('click', activateKick);
+    $('reset').addEventListener('click', resetGame);
+    $('mode').addEventListener('change', resetGame);
+    $('distance').addEventListener('input', updateDistance);
+    $('aim').addEventListener('input', updateAim);
+    document.addEventListener('keydown', event => {
+        if (event.code === 'Space' && !event.repeat && !['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA', 'A'].includes(event.target.tagName)) {
+            event.preventDefault(); activateKick();
+        }
+    });
+    window.addEventListener('resize', resize);
+    resize(); resetGame(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
